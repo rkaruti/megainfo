@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MGK Layout</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f7;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 20px;
+            min-height: 100vh;
+        }
+
+        h2.site-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 16px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border-bottom: 2px solid #2c3e50;
+            padding-bottom: 6px;
+        }
+
+        /* Outer boundary wrapper */
+        .site-wrapper {
+            border: 3px solid #2c3e50;
+            padding: 12px;
+            background: #fff;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+            border-radius: 4px;
+        }
+
+        /* Inner layout container — relative so the right road strip can be absolute */
+        .site-container {
+            position: relative;
+            display: inline-flex;
+        }
+
+        .site {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            align-items: stretch;
+            padding-right: 42px; /* make room for the 40px right-road-strip + 2px gap */
+            position: relative;  /* anchor for the center road strip */
+        }
+
+        /*
+         * SCALE: 2px = 1 ft
+         * Plot  : 30ft wide × 40ft deep  →  60px × 80px
+         * 15 FT road (vertical)          →  30px wide
+         * 20 FT road (horizontal)        →  40px tall
+         * 20 FT road (right strip)       →  40px wide
+         *
+         * Center road left offset:
+         *   5 plots × 60px + 5 gaps × 2px = 310px
+         */
+
+        /* Every row: 5 plots | 30px road slot | 7 plots */
+        .row {
+            display: grid;
+            grid-template-columns: repeat(5, 60px) 30px repeat(7, 60px);
+            gap: 2px;
+            align-items: stretch;
+        }
+
+        /* Single continuous right-side 20 FT ROAD strip — 2 lanes vertical */
+        .right-road-strip {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 40px;
+            height: 100%;
+            background: linear-gradient(to right, #3a3a3a 0%, #4e4e4e 40%, #4e4e4e 60%, #3a3a3a 100%);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            font-weight: bold;
+            font-size: 10px;
+            letter-spacing: 1px;
+            border-radius: 0 2px 2px 0;
+            border-left:  3px solid #e0e0e0;
+            border-right: 3px solid #e0e0e0;
+            overflow: hidden;
+        }
+        /* road label on vertical strips floats above dashed line */
+        .right-road-strip .road-label,
+        .center-road-strip .road-label {
+            position: relative;
+            z-index: 1;
+            background: #4e4e4e;
+            padding: 5px 3px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: #ffffff;
+        }
+
+        /* white dashed centre-line for right road */
+        .right-road-strip::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 100%;
+            background: repeating-linear-gradient(
+                to bottom,
+                #ffffff 0px,  #ffffff 12px,
+                transparent  12px, transparent 20px
+            );
+        }
+
+        /* Single continuous centre 15 FT ROAD strip — between P8 and P7 columns */
+        .center-road-strip {
+            position: absolute;
+            top: 0;
+            /* 5 plots × 60px + 5 gaps × 2px = 310px */
+            left: 310px;
+            width: 30px;
+            height: 100%;
+            background: linear-gradient(to right, #3a3a3a 0%, #4e4e4e 30%, #4e4e4e 70%, #3a3a3a 100%);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            font-weight: bold;
+            font-size: 10px;
+            letter-spacing: 1px;
+            pointer-events: none;
+            border-left:  3px solid #e0e0e0;
+            border-right: 3px solid #e0e0e0;
+            overflow: hidden;
+        }
+        /* white dashed centre-line for 15 FT road */
+        .center-road-strip::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 100%;
+            background: repeating-linear-gradient(
+                to bottom,
+                #ffffff 0px,  #ffffff 10px,
+                transparent  10px, transparent 18px
+            );
+        }
+
+        /* Back-to-back rows share no extra gap */
+        .row + .row.back-to-back {
+            margin-top: 0;
+        }
+
+        /* Individual plot cell — 30ft × 40ft → 60px × 80px */
+        .plot {
+            width: 60px;
+            height: 80px;
+            border: 1.5px solid #388e3c;
+            background: linear-gradient(145deg, #dcedc8, #c8e6c9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: bold;
+            color: #1b5e20;
+            border-radius: 2px;
+            transition: background 0.2s;
+            cursor: default;
+        }
+
+        .plot:hover {
+            background: linear-gradient(145deg, #aed581, #9ccc65);
+            color: #002200;
+        }
+
+        /* Temple plot */
+        .plot.temple {
+            background: linear-gradient(145deg, #fff3e0, #ffe0b2);
+            border: 1.5px solid #e65100;
+            color: #bf360c;
+            cursor: default;
+        }
+        .plot.temple:hover {
+            background: linear-gradient(145deg, #ffe0b2, #ffcc80);
+            color: #8d1a00;
+        }
+        .plot.temple::after {
+            content: '🛕 TEMPLE';
+            display: block;
+            margin-top: 3px;
+            font-size: 9px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            color: #fff;
+            background: #e65100;
+            padding: 1px 4px;
+            border-radius: 3px;
+        }
+
+        /* Anganwadi / Play School plot */
+        .plot.anganwadi {
+            background: linear-gradient(145deg, #e3f2fd, #bbdefb);
+            border: 1.5px solid #1565c0;
+            color: #0d47a1;
+            cursor: default;
+        }
+        .plot.anganwadi:hover {
+            background: linear-gradient(145deg, #bbdefb, #90caf9);
+            color: #002171;
+        }
+        .plot.anganwadi::after {
+            content: '🏫 ANGANWADI';
+            display: block;
+            margin-top: 3px;
+            font-size: 6px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            color: #fff;
+            background: #1565c0;
+            padding: 1px 4px;
+            border-radius: 3px;
+        }
+
+        /* Sold-out plot */
+        .plot.sold {
+            background: linear-gradient(145deg, #ffcdd2, #ef9a9a);
+            border: 1.5px solid #c62828;
+            color: #b71c1c;
+            cursor: not-allowed;
+        }
+        .plot.sold:hover {
+            background: linear-gradient(145deg, #ef9a9a, #e57373);
+            color: #7f0000;
+        }
+        /* SOLD badge inside the plot */
+        .plot.sold::after {
+            content: 'SOLD';
+            display: block;
+            margin-top: 3px;
+            font-size: 9px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: #fff;
+            background: #c62828;
+            padding: 1px 4px;
+            border-radius: 3px;
+        }
+
+        /* Vertical road — 15ft → 45px wide (kept for legacy, not used in rows) */
+        .vertical-road {
+            width: 45px;
+            background: #4a4a4a;
+            color: #f5c518;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            font-weight: bold;
+            font-size: 9px;
+            letter-spacing: 1px;
+            border-radius: 2px;
+        }
+
+        /* Horizontal road — 20ft → 40px tall — 2 lanes with centre divider */
+        .h-road {
+            height: 40px;
+            background: linear-gradient(
+                to bottom,
+                #3a3a3a 0%,
+                #4e4e4e 18%,
+                #4e4e4e 82%,
+                #3a3a3a 100%
+            );
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 10px;
+            letter-spacing: 1px;
+            margin: 2px 0;
+            border-radius: 2px;
+            position: relative;
+            overflow: hidden;
+            border-top:    3px solid #e0e0e0;
+            border-bottom: 3px solid #e0e0e0;
+        }
+        /* white dashed centre-lane divider */
+        .h-road::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            width: 100%;
+            height: 2px;
+            background: repeating-linear-gradient(
+                to right,
+                #ffffff 0px,  #ffffff 14px,
+                transparent  14px, transparent 22px
+            );
+        }
+        /* road label floats above the dashed line */
+        .h-road .road-label {
+            position: relative;
+            z-index: 1;
+            background: #4e4e4e;
+            padding: 2px 10px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: #ffffff;
+        }
+
+        /* Back-to-back separator line — ultra thin */
+        .back-divider {
+            height: 1px;
+            background: repeating-linear-gradient(
+                    90deg,
+                    #bdbdbd 0px,
+                    #bdbdbd 6px,
+                    transparent 6px,
+                    transparent 10px
+            );
+            margin: 1px 0;
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            gap: 24px;
+            margin-top: 16px;
+            font-size: 12px;
+            color: #444;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 2px;
+        }
+
+        .legend-plot     { background: #c8e6c9; border: 1.5px solid #388e3c; }
+        .legend-road     { background: #4a4a4a; border: 2px dashed #ffffff; }
+        .legend-back     { background: repeating-linear-gradient(90deg,#bdbdbd 0,#bdbdbd 6px,#fff 6px,#fff 12px); border:1px solid #bdbdbd; }
+        .legend-sold     { background: #ffcdd2; border: 1.5px solid #c62828; }
+        .legend-temple   { background: #ffe0b2; border: 1.5px solid #e65100; }
+        .legend-anganwadi{ background: #bbdefb; border: 1.5px solid #1565c0; }
+    </style>
+</head>
+<body>
+
+<h2 class="site-title">MGK Layout</h2>
+
+<div class="site-wrapper">
+    <div class="site-container">
+
+        <!-- ── SINGLE continuous 20 FT ROAD strip on the right ── -->
+        <div class="right-road-strip"><span class="road-label">MAIN ROAD</span></div>
+
+        <div class="site">
+
+        <!-- ── SINGLE continuous 15 FT ROAD strip between P8 and P7 ── -->
+        <div class="center-road-strip"><span class="road-label">15 FT ROAD</span></div>
+
+            <!-- ── ROW 1 — right→left: P12(left) … P1(right) ── -->
+            <div class="row">
+                <div class="plot">P12</div>
+                <div class="plot">P11</div>
+                <div class="plot">P10</div>
+                <div class="plot">P9</div>
+                <div class="plot">P8</div>
+                <div></div><!-- 15 FT road slot (visual handled by center-road-strip) -->
+                <div class="plot">P7</div>
+                <div class="plot">P6</div>
+                <div class="plot">P5</div>
+                <div class="plot">P4</div>
+                <div class="plot">P3</div>
+                <div class="plot">P2</div>
+                <div class="plot">P1</div>
+            </div>
+
+            <!-- ── 20 FT HORIZONTAL ROAD ── -->
+            <div class="h-road"><span class="road-label">⬅&nbsp;&nbsp;20 FT ROAD&nbsp;&nbsp;➡</span></div>
+
+            <!-- ── ROW 2 — left→right: P13(left) … P24(right) ── -->
+            <div class="row">
+                <div class="plot">P13</div>
+                <div class="plot">P14</div>
+                <div class="plot">P15</div>
+                <div class="plot">P16</div>
+                <div class="plot anganwadi">P17</div>
+                <div></div><!-- 15 FT road slot -->
+                <div class="plot">P18</div>
+                <div class="plot">P19</div>
+                <div class="plot">P20</div>
+                <div class="plot">P21</div>
+                <div class="plot">P22</div>
+                <div class="plot">P23</div>
+                <div class="plot sold">P24</div>
+            </div>
+
+            <!-- ── BACK-TO-BACK DIVIDER ── -->
+            <div class="back-divider"></div>
+
+            <!-- ── ROW 3 — right→left: P36(left) … P25(right) ── -->
+            <div class="row back-to-back">
+                <div class="plot sold">P36</div>
+                <div class="plot sold">P35</div>
+                <div class="plot sold">P34</div>
+                <div class="plot sold">P33</div>
+                <div class="plot">P32</div>
+                <div></div><!-- 15 FT road slot -->
+                <div class="plot">P31</div>
+                <div class="plot">P30</div>
+                <div class="plot">P29</div>
+                <div class="plot">P28</div>
+                <div class="plot">P27</div>
+                <div class="plot">P26</div>
+                <div class="plot sold">P25</div>
+            </div>
+
+            <!-- ── 20 FT HORIZONTAL ROAD ── -->
+            <div class="h-road"><span class="road-label">⬅&nbsp;&nbsp;20 FT ROAD&nbsp;&nbsp;➡</span></div>
+
+            <!-- ── ROW 4 — left→right: P37(left) … P48(right) ── -->
+            <div class="row">
+                <div class="plot sold">P37</div>
+                <div class="plot sold">P38</div>
+                <div class="plot sold">P39</div>
+                <div class="plot sold">P40</div>
+                <div class="plot sold">P41</div>
+                <div></div><!-- 15 FT road slot -->
+                <div class="plot sold">P42</div>
+                <div class="plot sold">P43</div>
+                <div class="plot">P44</div>
+                <div class="plot">P45</div>
+                <div class="plot">P46</div>
+                <div class="plot">P47</div>
+                <div class="plot sold">P48</div>
+            </div>
+
+            <!-- ── BACK-TO-BACK DIVIDER ── -->
+            <div class="back-divider"></div>
+
+            <!-- ── ROW 5 — right→left: P60(left) … P49(right) ── -->
+            <div class="row back-to-back">
+                <div class="plot">P60</div>
+                <div class="plot">P59</div>
+                <div class="plot sold">P58</div>
+                <div class="plot sold">P57</div>
+                <div class="plot sold">P56</div>
+                <div></div><!-- 15 FT road slot -->
+                <div class="plot">P55</div>
+                <div class="plot">P54</div>
+                <div class="plot">P53</div>
+                <div class="plot">P52</div>
+                <div class="plot">P51</div>
+                <div class="plot sold">P50</div>
+                <div class="plot sold">P49</div>
+            </div>
+
+            <!-- ── 20 FT HORIZONTAL ROAD ── -->
+            <div class="h-road"><span class="road-label">⬅&nbsp;&nbsp;20 FT ROAD&nbsp;&nbsp;➡</span></div>
+
+            <!-- ── ROW 6 — left→right: P61(left) … P72(right) ── -->
+            <div class="row">
+                <div class="plot sold">P61</div>
+                <div class="plot sold">P62</div>
+                <div class="plot sold">P63</div>
+                <div class="plot sold">P64</div>
+                <div class="plot sold">P65</div>
+                <div></div><!-- 15 FT road slot -->
+                <div class="plot">P66</div>
+                <div class="plot">P67</div>
+                <div class="plot">P68</div>
+                <div class="plot">P69</div>
+                <div class="plot sold">P70</div>
+                <div class="plot sold">P71</div>
+                <div class="plot sold">P72</div>
+            </div>
+
+            <!-- ── BACK-TO-BACK DIVIDER ── -->
+            <div class="back-divider"></div>
+
+            <!-- ── ROW 7 — right→left: P84(left) … P73(right) ── -->
+            <div class="row back-to-back">
+                <div class="plot sold">P84</div>
+                <div class="plot sold">P83</div>
+                <div class="plot sold">P82</div>
+                <div class="plot sold">P81</div>
+                <div class="plot sold">P80</div>
+                <div></div><!-- 15 FT road slot -->
+                <div class="plot sold">P79</div>
+                <div class="plot sold">P78</div>
+                <div class="plot sold">P77</div>
+                <div class="plot sold">P76</div>
+                <div class="plot sold">P75</div>
+                <div class="plot sold">P74</div>
+                <div class="plot sold">P73</div>
+            </div>
+
+            <!-- ── 20 FT HORIZONTAL ROAD ── -->
+            <div class="h-road"><span class="road-label">⬅&nbsp;&nbsp;20 FT ROAD&nbsp;&nbsp;➡</span></div>
+
+        </div><!-- /.site -->
+    </div><!-- /.site-container -->
+</div><!-- /.site-wrapper -->
+
+<!-- ── LEGEND ── -->
+<div class="legend">
+    <div class="legend-item">
+        <div class="legend-box legend-plot"></div>
+        <span>Residential Plot</span>
+    </div>
+    <div class="legend-item">
+        <div class="legend-box legend-road"></div>
+        <span>Road</span>
+    </div>
+    <div class="legend-item">
+        <div class="legend-box legend-back"></div>
+        <span>Back-to-Back boundary</span>
+    </div>
+    <div class="legend-item">
+        <div class="legend-box legend-sold"></div>
+        <span>Sold Out</span>
+    </div>
+    <div class="legend-item">
+        <div class="legend-box legend-temple"></div>
+        <span>🛕 Temple</span>
+    </div>
+    <div class="legend-item">
+        <div class="legend-box legend-anganwadi"></div>
+        <span>🏫 Anganwadi / Play School</span>
+    </div>
+</div>
+
+</body>
+</html>
