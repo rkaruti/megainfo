@@ -18,7 +18,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 20px 10px;
+            padding: 6px 4px;
             min-height: 100vh;
             overflow-x: hidden;
         }
@@ -37,13 +37,13 @@
         /* Outer boundary wrapper — scales to fit any screen */
         .site-wrapper {
             border: 3px solid #2c3e50;
-            padding: 12px;
+            padding: 4px;
             background: #fff;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
-            border-radius: 4px;
-            /* scale-to-fit: shrinks on small screens, stays natural on large */
-            transform-origin: top center;
-            max-width: 100%;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+            border-radius: 3px;
+            display: inline-block;
+            transform-origin: top left;
+            white-space: nowrap;
         }
 
         /* Inner layout container — relative so the right road strip can be absolute */
@@ -126,9 +126,9 @@
             width: 2px;
             height: 100%;
             background: repeating-linear-gradient(
-                to bottom,
-                #ffffff 0px,  #ffffff 12px,
-                transparent  12px, transparent 20px
+                    to bottom,
+                    #ffffff 0px,  #ffffff 12px,
+                    transparent  12px, transparent 20px
             );
         }
 
@@ -165,9 +165,9 @@
             width: 2px;
             height: 100%;
             background: repeating-linear-gradient(
-                to bottom,
-                #ffffff 0px,  #ffffff 10px,
-                transparent  10px, transparent 18px
+                    to bottom,
+                    #ffffff 0px,  #ffffff 10px,
+                    transparent  10px, transparent 18px
             );
         }
 
@@ -292,11 +292,11 @@
         .h-road {
             height: 40px;
             background: linear-gradient(
-                to bottom,
-                #3a3a3a 0%,
-                #4e4e4e 18%,
-                #4e4e4e 82%,
-                #3a3a3a 100%
+                    to bottom,
+                    #3a3a3a 0%,
+                    #4e4e4e 18%,
+                    #4e4e4e 82%,
+                    #3a3a3a 100%
             );
             color: #ffffff;
             display: flex;
@@ -322,9 +322,9 @@
             width: 100%;
             height: 2px;
             background: repeating-linear-gradient(
-                to right,
-                #ffffff 0px,  #ffffff 14px,
-                transparent  14px, transparent 22px
+                    to right,
+                    #ffffff 0px,  #ffffff 14px,
+                    transparent  14px, transparent 22px
             );
         }
         /* road label floats above the dashed line */
@@ -397,8 +397,8 @@
 
         <div class="site">
 
-        <!-- ── SINGLE continuous 15 FT ROAD strip between P8 and P7 ── -->
-        <div class="center-road-strip"><span class="road-label">15 FT ROAD</span></div>
+            <!-- ── SINGLE continuous 15 FT ROAD strip between P8 and P7 ── -->
+            <div class="center-road-strip"><span class="road-label">15 FT ROAD</span></div>
 
             <!-- ── ROW 1 — right→left: P12(left) … P1(right) ── -->
             <div class="row">
@@ -544,33 +544,7 @@
     </div><!-- /.site-container -->
 </div><!-- /.site-wrapper -->
 
-<!-- ── LEGEND ── -->
-<div class="legend">
-    <div class="legend-item">
-        <div class="legend-box legend-plot"></div>
-        <span>Residential Plot</span>
-    </div>
-    <div class="legend-item">
-        <div class="legend-box legend-road"></div>
-        <span>Road</span>
-    </div>
-    <div class="legend-item">
-        <div class="legend-box legend-back"></div>
-        <span>Back-to-Back boundary</span>
-    </div>
-    <div class="legend-item">
-        <div class="legend-box legend-sold"></div>
-        <span>Sold Out</span>
-    </div>
-    <div class="legend-item">
-        <div class="legend-box legend-temple"></div>
-        <span>🛕 Temple</span>
-    </div>
-    <div class="legend-item">
-        <div class="legend-box legend-anganwadi"></div>
-        <span>🏫 Anganwadi / Play School</span>
-    </div>
-</div>
+
 
 <script>
     function scaleLayout() {
