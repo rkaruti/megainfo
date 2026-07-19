@@ -15,12 +15,14 @@
         body {
             font-family: Arial, sans-serif;
             background: #eef2f7;
+            margin: 0;
+            padding: 8px;
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 6px 4px;
-            min-height: 100vh;
-            overflow-x: hidden;
+            box-sizing: border-box;
+            overflow: hidden;
         }
 
         h2.site-title {
@@ -551,20 +553,25 @@
         const wrapper = document.querySelector('.site-wrapper');
         if (!wrapper) return;
 
-        // reset scale first to measure natural width
-        wrapper.style.transform = 'scale(1)';
+        // Step 1: reset to measure true natural size
+        wrapper.style.transform = 'none';
         wrapper.style.marginBottom = '0';
 
-        const naturalWidth = wrapper.offsetWidth;
-        const availableWidth = window.innerWidth - 20; /* 10px padding each side */
+        const naturalW = wrapper.offsetWidth;
+        const naturalH = wrapper.offsetHeight;
 
-        if (naturalWidth > availableWidth) {
-            const scale = availableWidth / naturalWidth;
-            wrapper.style.transform = `scale(${scale})`;
-            /* compensate for the space the scaled-down element still occupies */
-            const heightDiff = wrapper.offsetHeight * (1 - scale);
-            wrapper.style.marginBottom = `-${heightDiff}px`;
-        }
+        // Step 2: available = viewport minus body padding (8px each side)
+        const available = window.innerWidth - 16;
+        const scale = Math.min(1, available / naturalW);
+
+        // Step 3: apply scale from top-centre so it stays centred
+        wrapper.style.transformOrigin = 'top center';
+        wrapper.style.transform = `scale(${scale})`;
+
+        // Step 4: collapse the extra space the scaled element still occupies
+        // so page height is correct and nothing overflows below
+        const scaledH = naturalH * scale;
+        wrapper.style.marginBottom = `-${naturalH - scaledH}px`;
     }
 
     window.addEventListener('load', scaleLayout);
