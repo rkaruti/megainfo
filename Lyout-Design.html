@@ -18,8 +18,9 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 30px 20px;
+            padding: 20px 10px;
             min-height: 100vh;
+            overflow-x: hidden;
         }
 
         h2.site-title {
@@ -33,13 +34,16 @@
             padding-bottom: 6px;
         }
 
-        /* Outer boundary wrapper */
+        /* Outer boundary wrapper — scales to fit any screen */
         .site-wrapper {
             border: 3px solid #2c3e50;
             padding: 12px;
             background: #fff;
             box-shadow: 0 4px 16px rgba(0,0,0,0.15);
             border-radius: 4px;
+            /* scale-to-fit: shrinks on small screens, stays natural on large */
+            transform-origin: top center;
+            max-width: 100%;
         }
 
         /* Inner layout container — relative so the right road strip can be absolute */
@@ -568,5 +572,29 @@
     </div>
 </div>
 
+<script>
+    function scaleLayout() {
+        const wrapper = document.querySelector('.site-wrapper');
+        if (!wrapper) return;
+
+        // reset scale first to measure natural width
+        wrapper.style.transform = 'scale(1)';
+        wrapper.style.marginBottom = '0';
+
+        const naturalWidth = wrapper.offsetWidth;
+        const availableWidth = window.innerWidth - 20; /* 10px padding each side */
+
+        if (naturalWidth > availableWidth) {
+            const scale = availableWidth / naturalWidth;
+            wrapper.style.transform = `scale(${scale})`;
+            /* compensate for the space the scaled-down element still occupies */
+            const heightDiff = wrapper.offsetHeight * (1 - scale);
+            wrapper.style.marginBottom = `-${heightDiff}px`;
+        }
+    }
+
+    window.addEventListener('load', scaleLayout);
+    window.addEventListener('resize', scaleLayout);
+</script>
 </body>
 </html>
