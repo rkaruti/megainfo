@@ -385,6 +385,32 @@
         .legend-sold     { background: #ffcdd2; border: 1.5px solid #c62828; }
         .legend-temple   { background: #ffe0b2; border: 1.5px solid #e65100; }
         .legend-anganwadi{ background: #bbdefb; border: 1.5px solid #1565c0; }
+        .legend-waiting  { background: #fff8e1; border: 1.5px solid #f57f17; }
+
+        /* Waiting plot */
+        .plot.waiting {
+            background: linear-gradient(145deg, #fff8e1, #ffecb3);
+            border: 1.5px solid #f57f17;
+            color: #e65100;
+            cursor: default;
+        }
+        .plot.waiting:hover {
+            background: linear-gradient(145deg, #ffecb3, #ffe082);
+            color: #bf360c;
+        }
+        /* WAITING badge inside the plot */
+        .plot.waiting::after {
+            content: '⏳ WAITING';
+            display: block;
+            margin-top: 3px;
+            font-size: 8px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            color: #fff;
+            background: #f57f17;
+            padding: 1px 4px;
+            border-radius: 3px;
+        }
     </style>
 </head>
 <body>
@@ -430,7 +456,7 @@
                 <div class="plot">P16</div>
                 <div class="plot anganwadi">P17</div>
                 <div></div><!-- 15 FT road slot -->
-                <div class="plot">P18</div>
+                <div class="plot waiting">P18</div>
                 <div class="plot">P19</div>
                 <div class="plot">P20</div>
                 <div class="plot">P21</div>
